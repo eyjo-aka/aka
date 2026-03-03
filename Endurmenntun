@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>School Courses Lookup</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; }
+input { padding: 8px; width: 300px; margin-bottom: 20px; }
+table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+th { background-color: #f2f2f2; }
+</style>
+</head>
+<body>
+
+<h2>Search Student by Name or Kennitala</h2>
+<input type="text" id="searchInput" placeholder="Type name or kennitala..." onkeyup="searchStudent()">
+
+<div id="results"></div>
+
+<script>
+// ===== Data =====
+const courses = [
+  {
+    course: "Fíkiefnanámskeið",
+    date: "18. febrúar, 2026",
+    duration: 3,
+    students: [
+      { name: "Arnfinnur Þór Jónsson", kennitala: "110967-4549" },
+      { name: "Ármann Vilhjálmsson", kennitala: "160680-5989" },
+      { name: "Arndís Hrefna Sigurjónsdóttir", kennitala: "260189-3019" },
+      // ... all other students from your list
+    ]
+  },
+  {
+    course: "Bókhald og rekstur",
+    date: "23. október, 2025",
+    duration: 3,
+    students: [
+      { name: "Björgvin Þór Heiðarsson", kennitala: "081185-3529" },
+      { name: "Einar Guðmann Örnólfsson", kennitala: "210273-3799" },
+      // ... all other students
+    ]
+  },
+  // ... all other courses
+];
+
+// ===== Search Function =====
+function searchStudent() {
+  const input = document.getElementById("searchInput").value.toLowerCase();
+  const resultsDiv = document.getElementById("results");
+  resultsDiv.innerHTML = "";
+
+  if(!input) return;
+
+  let foundCourses = [];
+  let totalDuration = 0;
+
+  courses.forEach(course => {
+    const matched = course.students.filter(student => 
+      student.name.toLowerCase().includes(input) ||
+      (student.kennitala && student.kennitala.includes(input))
+    );
+    if(matched.length > 0){
+      foundCourses.push({ course: course.course, date: course.date, duration: course.duration, students: matched });
+      totalDuration += course.duration;
+    }
+  });
+
+  if(foundCourses.length === 0) {
+    resultsDiv.innerHTML = "<p>No results found.</p>";
+    return;
+  }
+
+  let html = `<h3>Total Duration: ${totalDuration} hours</h3>`;
+  html += "<table><tr><th>Course</th><th>Date</th><th>Duration (hours)</th><th>Matched Students</th></tr>";
+
+  foundCourses.forEach(c => {
+    html += `<tr>
+      <td>${c.course}</td>
+      <td>${c.date}</td>
+      <td>${c.duration}</td>
+      <td>${c.students.map(s => `${s.name} (${s.kennitala})`).join(", ")}</td>
+    </tr>`;
+  });
+
+  html += "</table>";
+  resultsDiv.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
